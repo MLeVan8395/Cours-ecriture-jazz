@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atelier d'écriture jazz</title>
+<meta name="description" content="Apprendre à arranger pour une section de vents, de 2 à 5 voix : cours, exercices sur la portée, studio d'arrangement.">
+<meta name="theme-color" content="#1f4e8c">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icones/icone-192.png">
+<link rel="apple-touch-icon" href="icones/icone-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Écriture jazz">
+<style>
+:root{
+  --paper:#f4f6f8; --sheet:#fff; --ink:#1c2633; --muted:#5d6b7c; --line:#cfd6df;
+  --accent:#1f4e8c; --accent-soft:#e3ecf7; --red:#c0392b; --green:#1e7b34; --amber:#b7791f;
+  --bleu:#1f4e8c; --gris:#666;
+  --font:Verdana, Geneva, "DejaVu Sans", sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.55}
+header{background:var(--sheet);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:10}
+.top{max-width:1000px;margin:0 auto;padding:12px 18px 0;display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;justify-content:space-between}
+h1{font-size:1.45rem;margin:0}
+h1 em{font-style:italic;font-weight:500;color:var(--accent)}
+.score{font-size:.82rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.score b{color:var(--ink)}
+.reglages{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:.8rem;color:var(--muted)}
+select{font:inherit;font-size:.85rem;padding:.2em .4em;border:1px solid #bbb;border-radius:6px;background:#fff;color:var(--ink)}
+nav{max-width:1000px;margin:0 auto;padding:6px 18px 0;display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
+nav a{flex:0 0 auto;padding:8px 12px 10px;color:var(--muted);text-decoration:none;font-weight:700;border-bottom:3px solid transparent;font-size:.9rem}
+nav a[aria-current="page"]{color:var(--accent);border-bottom-color:var(--accent)}
+nav a:hover{color:var(--ink)}
+button{font:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible,select:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.ghost{font-size:.82rem;border:1px solid var(--accent);color:var(--accent);background:#fff;border-radius:999px;padding:.3em .9em}
+main{max-width:1000px;margin:0 auto;padding:18px 18px 70px}
+.panel{display:none}.panel.on{display:block}
+h2{color:var(--accent);font-size:1.4rem;margin:.2em 0 .4em}
+.lead{color:var(--muted);margin:0 0 16px;max-width:70ch}
+.navchap{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 10px}
+.navchap select{flex:1;min-width:14em;font-size:.95rem;padding:.35em .5em}
+.navchap button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:.35em .8em}
+.feuille{background:var(--sheet);border:1px solid var(--line);border-radius:12px;padding:6px 22px 22px}
+.chap h2{border-bottom:3px solid var(--accent);padding-bottom:.2em}
+figure{margin:1.2em 0}
+figure img{max-width:100%;height:auto;display:block}
+.lecteur{display:flex;gap:.6em;align-items:center;margin-top:.3em}
+.jouer{font-size:.85em;padding:.25em .9em;border-radius:999px;border:1px solid var(--accent);background:#fff;color:var(--accent)}
+.jouer.actif{background:var(--accent);color:#fff}
+.midi{font-size:.75em;color:var(--muted)}
+details.corrige{margin:.2em 0 1.5em}
+details.corrige summary{cursor:pointer;color:var(--accent);font-size:.9em}
+table{border-collapse:collapse;font-size:.9em;display:block;overflow-x:auto}td,th{border:1px solid #ccc;padding:4px 8px}
+code{background:#f0f0f0;padding:0 .3em;border-radius:4px}
+.suite{display:flex;justify-content:space-between;gap:10px;margin-top:20px}
+.suite button{border:1px solid var(--accent);color:var(--accent);background:#fff;border-radius:999px;padding:.4em 1em;font-size:.9rem}
+.progres{display:flex;align-items:center;gap:12px;margin:0 0 12px;font-size:.9rem}
+.barre-p{flex:1;height:10px;border-radius:5px;background:#e3e8ee;overflow:hidden}
+.barre-p span{display:block;height:100%;background:var(--green);width:0;transition:width .3s}
+#etat{font-size:.8em;color:var(--muted)}
+/* entraînements */
+.carte{background:var(--sheet);border:1px solid var(--line);border-radius:12px;padding:16px 18px;max-width:760px}
+.carte .ton{font-weight:700;margin:0 0 6px}
+.image{overflow-x:auto;margin:4px 0 8px}
+.image svg{max-width:100%}
+.lbl2{font-size:.8rem;color:var(--muted);margin:10px 0 4px;text-transform:uppercase;letter-spacing:.04em}
+.choix{display:flex;flex-wrap:wrap;gap:6px}
+.choix button{border:1.5px solid var(--line);background:#fff;border-radius:8px;padding:.4em .8em;font-size:.92rem;color:var(--ink)}
+.choix button.sel{border-color:var(--accent);background:var(--accent-soft);color:var(--accent);font-weight:700}
+.choix button.juste{border-color:var(--green);background:#e8f5ec;color:var(--green);font-weight:700}
+.choix button.faux{border-color:var(--red);background:#fbeceb;color:var(--red)}
+.choix button:disabled{cursor:default}
+.choix.colonne{flex-direction:column;align-items:stretch}
+.choix.colonne button{text-align:left}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px}
+.btn{border:1px solid var(--accent);color:var(--accent);background:#fff;border-radius:999px;padding:.4em 1.1em;font-size:.92rem}
+.btn.prim{background:var(--accent);color:#fff}
+.btn.actif{background:var(--accent);color:#fff}
+.btn:disabled{opacity:.45;cursor:default}
+.retour{border-radius:8px;padding:.6em .9em;margin-top:12px;font-size:.92rem}
+.retour:empty{display:none}
+.retour.good{background:#e8f5ec;border:1px solid var(--green)}
+.retour.bad{background:#fbeceb;border:1px solid var(--red)}
+.retour h4{margin:.1em 0 .3em}
+.retour ul{margin:.3em 0;padding-left:1.2em}
+.pscore{font-size:.85rem;color:var(--muted);margin:10px 0 0}
+.pscore button{border:none;background:none;color:var(--accent);text-decoration:underline;font-size:.85rem;padding:0 .3em}
+@media (max-width:700px){header{position:static}h1{font-size:1.25rem}}
+.installhelp{max-width:1000px;margin:0 auto;padding:0 18px 12px}
+.installhelp .card{background:var(--accent-soft);border-radius:10px;padding:12px 16px;font-size:.9rem}
+
+select{max-width:100%;min-width:0}.champs label{max-width:100%}
+[hidden]{display:none!important}
+.partie{font-size:.8rem;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin:1em 0 0}
+h3{font-size:1.08rem;margin:1.5em 0 .4em}
+.retenir,.attention{border-left:4px solid var(--accent);background:var(--accent-soft);padding:.6em .9em;border-radius:0 8px 8px 0}
+.attention{border-color:var(--amber);background:#fdf5e6}
+figcaption{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;justify-content:space-between;font-size:.85rem;color:var(--muted);margin-top:4px}
+figcaption .leg{flex:1 1 260px}.lecteur{margin:0;flex-wrap:wrap}
+figure .btn{font-size:.85rem;padding:.35em .9em}
+a.btn{text-decoration:none;display:inline-block}
+.exercer{margin:1.8em 0 .4em;padding-top:1em;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.exo{border-top:1px solid var(--line);padding:6px 0 18px}.exo:first-of-type{border-top:0}.exo h3{margin-top:.8em}.exo .ok{color:var(--green)}
+.portee{min-height:60px;overflow-x:auto}.atelier .portee,#stPortee{cursor:crosshair}
+.voixb,.outils{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.voixb button{border:2px solid var(--c);color:var(--c);background:#fff;border-radius:999px;padding:.35em .9em;font-size:.86rem;font-weight:700}.voixb button.on{background:var(--c);color:#fff}
+.outils button{min-width:44px;min-height:40px;border:1px solid var(--line);background:#fff;border-radius:8px;font-size:1rem;color:var(--ink)}
+.retour.info{background:var(--accent-soft);border:1px solid var(--line)}
+.ghost.on{background:var(--accent);color:#fff}.reglages label{display:inline-flex;gap:5px;align-items:center}
+.champs{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;font-size:.88rem;margin:10px 0}
+.champs label{display:inline-flex;gap:6px;align-items:center}
+input[type=text],textarea{font:inherit;font-size:16px;border:1px solid #bbb;border-radius:8px;padding:.4em .6em;background:#fff;color:var(--ink);max-width:100%}
+textarea{width:100%;min-height:4.4em}
+.tms{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:6px;margin:8px 0}.tm{display:flex;gap:6px;align-items:center;font-size:.82rem}.tm span{min-width:1.6em;text-align:right;color:var(--muted)}.tm select{flex:1;min-width:0}
+.mut{border:0;background:none;font-size:1rem;padding:4px}.mut.off{opacity:.5}
+.err{color:var(--red);font-size:.86rem;margin:4px 0}
+#impression{display:none}#impression.mesure{display:block;position:absolute;left:-9999px;width:760px}
+#share{font-size:.82rem!important;border:1px solid var(--accent)!important;color:var(--accent)!important;background:#fff!important;border-radius:999px!important;padding:.3em .9em!important}
+@media (max-width:700px){.feuille{padding:4px 12px 16px}main{padding:12px 10px 60px}.carte{padding:12px}.top{padding:10px 12px 0}nav{padding:6px 8px 0}}
+@media print{@page{margin:12mm}header,main,.droits-auteur,.pq-fond{display:none!important}body{background:#fff}#impression{display:block}#impression section{break-before:page}#impression section:first-child{break-before:auto}.feuillet{break-inside:avoid}.feuillet+.feuillet{break-before:page}#impression h1{text-align:center;font-size:20px;margin:0}#impression p{text-align:center;margin:2px 0 14px;font-size:12px}#impression svg{width:100%!important;height:auto}}
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <h1>Atelier d'<em>écriture jazz</em></h1>
+    <div class="reglages">
+      <label><input type="checkbox" id="ryth"> Section rythmique</label>
+      <label><input type="checkbox" id="swing"> Swing</label>
+      <label>Tempo <select id="tempo"><option value="0">Conseillé</option><option value="60">Lent</option><option value="92">Modéré</option><option value="126">Moyen</option><option value="168">Rapide</option></select></label>
+      <button type="button" id="midi" class="ghost">🎹 Contrôleur MIDI</button>
+      <button type="button" id="install" class="ghost">Installer l'appli</button>
+    </div>
+  </div>
+  <nav id="tabs" aria-label="Modules"><a href="#cours">Cours</a><a href="#cahier">Cahier d'exercices</a><a href="#studio">Studio</a><a href="#ecoute">À l'oreille</a><a href="#voir">Reconnaître</a><a href="#fautes">Chasse aux fautes</a><a href="#transposer">Transposer</a><a href="#quiz">Quiz</a></nav>
+  <div id="installHelp" class="installhelp" hidden><div class="card"><b>Installer l'Atelier d'écriture jazz sur ton appareil</b><ul style="margin:6px 0 0;padding-left:20px"><li><b>iPhone / iPad</b> : ouvre l'appli dans <b>Safari</b>, touche <b>Partager</b>, puis <b>Sur l'écran d'accueil</b>.</li><li><b>Android</b> : ouvre l'appli dans <b>Chrome</b>, menu <b>⋮</b>, puis <b>Installer l'application</b>.</li><li><b>Ordinateur</b> : dans Chrome ou Edge, icône d'installation à droite de la barre d'adresse.</li></ul><div class="row"><button type="button" id="installClose" class="btn">Fermer</button></div></div></div>
+</header>
+<main>
+<section class="panel" id="p-cours">
+  <div class="navchap"><button type="button" id="coPrev" aria-label="Chapitre précédent">◀</button><select id="selco" aria-label="Chapitre"></select><button type="button" id="coNext" aria-label="Chapitre suivant">▶</button></div>
+  <div class="feuille"><div class="chap" id="chapitre"></div><div class="suite"><button type="button" id="coPrev2">◀ Précédent</button><button type="button" id="coNext2">Suivant ▶</button></div></div>
+</section>
+<section class="panel" id="p-cahier">
+  <div class="progres"><span id="progTxt"></span><div class="barre-p"><span id="progBar"></span></div></div>
+  <div class="navchap"><button type="button" id="caPrev" aria-label="Chapitre précédent">◀</button><select id="selca" aria-label="Chapitre du cahier"></select><button type="button" id="caNext" aria-label="Chapitre suivant">▶</button></div>
+  <div class="feuille"><div id="exos"></div><div class="suite"><button type="button" id="caPrev2">◀ Précédent</button><button type="button" id="caNext2">Suivant ▶</button></div></div>
+</section>
+<section class="panel" id="p-studio">
+  <h2>Studio d'arrangement</h2>
+  <p class="lead">Une mélodie, une grille, puis une texture pour chaque mesure. L'appli propose les voix ; à toi de les corriger et de construire ta forme.</p>
+  <div class="feuille" style="padding-top:12px">
+    <div class="champs"><label>Mélodie <select id="stBase"></select></label><button type="button" class="btn" id="stNeuf">Nouvelle mélodie</button><label>Titre <input type="text" id="stTitre" size="18"></label></div>
+    <div class="champs"><label>Section <select id="stNb"><option value="2">2 voix</option><option value="3">3 voix</option><option value="4">4 voix</option><option value="5">5 voix</option></select></label><label>Tempo <input type="range" id="stTempo" min="50" max="240"> <b id="stTempoV"></b></label></div>
+    <div class="champs" id="stIns"></div>
+    <div class="choix" id="stMode"><button type="button" data-m="mel">1. Mélodie et grille</button><button type="button" data-m="arr">2. Arrangement</button></div>
+    <div id="stMel">
+      <div class="champs"><label>Tonalité <select id="stTon"></select></label></div>
+      <label for="stGrille" class="lbl2" style="display:block">Grille : une barre | entre les mesures</label><textarea id="stGrille" spellcheck="false" autocapitalize="off" autocorrect="off"></textarea><p class="err" id="stGrErr"></p>
+      <div class="choix" id="stDur"><button type="button" id="stSil" hidden>Silence</button><button type="button" id="stSilAj">+ Silence</button></div>
+    </div>
+    <div id="stArr"><div class="champs"><div class="choix" id="stVue"><button type="button" data-v="red">Réduction</button><button type="button" data-v="cond">Conducteur</button><button type="button" data-v="trans">Transposé</button><button type="button" data-v="partie">Une partie</button></div><select id="stPart" aria-label="Partie à afficher"></select></div></div>
+    <div class="row" style="margin-top:8px"><button type="button" class="btn prim" id="stJouer">▶ Écouter</button><button type="button" class="btn" id="stAnn">Annuler</button></div>
+    <div class="portee" id="stPortee"></div>
+    <p class="lead" id="stSel" style="margin:6px 0 0;font-size:.86rem"></p><div id="stZout"></div>
+    <div class="retour info" id="stAvis"></div>
+    <details open><summary class="lbl2" style="cursor:pointer">Texture de chaque mesure</summary><div class="champs"><label>Changer <select id="stBloc"><option value="1">une mesure</option><option value="2">2 mesures</option><option value="4" selected>4 mesures</option><option value="8">8 mesures</option></select> à la fois</label></div><div class="tms" id="stTech"></div></details>
+    <div class="row"><button type="button" class="btn" id="stEnr">Enregistrer</button><select id="stProj" aria-label="Arrangements enregistrés"></select><button type="button" class="btn" id="stSuppr">Supprimer</button><button type="button" class="btn" id="stImpr">Imprimer conducteur et parties</button><button type="button" class="btn" id="stXml">Exporter en MusicXML</button></div>
+  </div>
+</section>
+<section class="panel" id="p-ecoute"><h2>À l'oreille</h2><p class="lead">Écoute la section et reconnais l'écriture. La partition apparaît après ta réponse.</p><div class="choix" id="orNiv" style="margin-bottom:12px"><button type="button" data-n="1">Niveau 1</button><button type="button" data-n="2">Niveau 2</button></div><div class="carte"><div class="row" style="margin-top:0"><button type="button" class="btn prim" id="orPlay">▶ Écouter</button></div><div class="image" id="orImg"></div><p class="lbl2">Quelle écriture ?</p><div class="choix colonne" id="orChoix"></div><div class="row"><button type="button" class="btn" id="orNext">Question suivante →</button></div><div class="retour" id="orFb" aria-live="polite"></div><p class="pscore" id="sc-ecoute"></p></div></section>
+<section class="panel" id="p-voir"><h2>Reconnaître une écriture</h2><p class="lead">Regarde la disposition de l'accord, de haut en bas. (Chapitres 8 à 13.)</p><div class="carte"><p class="ton" id="voAcc" style="font-weight:400"></p><div class="image" id="voImg"></div><button type="button" class="btn" id="voPlay">▶ Écouter</button><p class="lbl2">Quelle disposition ?</p><div class="choix colonne" id="voChoix"></div><div class="row"><button type="button" class="btn" id="voNext">Question suivante →</button></div><div class="retour" id="voFb" aria-live="polite"></div><p class="pscore" id="sc-voir"></p></div></section>
+<section class="panel" id="p-fautes"><h2>Chasse aux fautes</h2><p class="lead">Un accord pour quatre vents, avec peut-être une faute. Trouve laquelle.</p><div class="carte"><p class="ton" id="faAcc" style="font-weight:400"></p><div class="image" id="faImg"></div><button type="button" class="btn" id="faPlay">▶ Écouter</button><p class="lbl2">Quelle est la faute ?</p><div class="choix colonne" id="faChoix"></div><div class="row"><button type="button" class="btn" id="faNext">Question suivante →</button></div><div class="retour" id="faFb" aria-live="polite"></div><p class="pscore" id="sc-fautes"></p></div></section>
+<section class="panel" id="p-transposer"><h2>Transposer</h2><p class="lead">Du son réel à la note écrite, et l'inverse. (Chapitre 1.)</p><div class="carte"><p id="trQ" style="margin:.2em 0"></p><div class="image" id="trImg"></div><button type="button" class="btn" id="trPlay">▶ Écouter le son réel</button><p class="lbl2">Ta réponse</p><div class="choix colonne" id="trChoix"></div><div class="row"><button type="button" class="btn" id="trNext">Question suivante →</button></div><div class="retour" id="trFb" aria-live="polite"></div><p class="pscore" id="sc-transposer"></p></div></section>
+<section class="panel" id="p-quiz"><h2>Quiz de cours</h2><p class="lead">Après chaque réponse, une explication et le chapitre à relire.</p><div class="navchap" style="max-width:760px"><select id="qzSel" aria-label="Chapitre du quiz"></select></div><div class="carte"><p class="lbl2" id="qzChap"></p><p class="ton" id="qzQ"></p><div class="choix colonne" id="qzChoix"></div><div class="row"><button type="button" class="btn" id="qzNext">Question suivante →</button></div><div class="retour" id="qzFb" aria-live="polite"></div><p class="pscore" id="sc-quiz"></p></div></section>
+</main>
+<div id="impression"></div>
+<p class="droits-auteur" style="margin:28px auto 14px;padding:0 14px;max-width:760px;text-align:center;font-size:12px;line-height:1.45;opacity:.8">© 2026 Mickael Le Van – Tous droits réservés. Reproduction, diffusion et usage commercial interdits sans autorisation écrite de l’auteur.</p>
+<script src="lib/vexflow-bravura.js"></script>
+<script src="js/theorie.js"></script>
+<script src="js/arrange.js"></script>
+<script src="js/morceaux.js"></script>
+<script src="js/gravure.js"></script>
+<script src="js/son.js"></script>
+<script src="js/atelier.js"></script>
+<script src="js/exercices.js"></script>
+<script src="js/cours.js"></script>
+<script src="js/studio.js"></script>
+<script src="js/app.js"></script>
+<!-- partage-qr v1 : bouton « Partager l'appli » + QR code (© 2026 Mickael Le Van – tous droits réservés) -->
+<style>
+#share{background:var(--sheet,#fff);color:var(--ink,#1c2633);border:1px solid var(--line,#2e333e);border-radius:9px;padding:8px 12px;font:inherit;font-size:14px;cursor:pointer;white-space:nowrap}
+#share:hover{border-color:var(--muted,#9aa1ad)}
+#share.fixe{position:fixed;top:10px;right:10px;z-index:900}
+.pq-fond{position:fixed;inset:0;z-index:1000;background:rgba(8,9,12,.72);display:flex;align-items:center;justify-content:center;padding:16px}
+.pq-fond[hidden]{display:none}
+.pq-boite{background:var(--sheet,#fff);color:var(--ink,#1c2633);border:1px solid var(--line,#2e333e);border-radius:16px;padding:18px;width:min(420px,100%);max-height:100%;overflow:auto;text-align:center;font-family:inherit;box-shadow:0 12px 40px rgba(0,0,0,.6)}
+.pq-boite h2{margin:0 0 4px;font-size:18px}
+.pq-boite .pq-sous{margin:0 0 12px;color:var(--muted,#9aa1ad);font-size:13px}
+.pq-qr{background:#fff;border-radius:12px;padding:10px;width:min(300px,70vw);margin:0 auto;cursor:zoom-in}
+.pq-qr svg{display:block;width:100%;height:auto}
+.pq-fond.grand .pq-qr{width:min(82vh,92vw);cursor:zoom-out}
+.pq-fond.grand .pq-boite{width:auto;background:#fff;border-color:#fff}
+.pq-fond.grand .pq-boite > :not(.pq-qr){display:none}
+.pq-lien{display:block;margin:12px 0 10px;font-family:ui-monospace,Consolas,monospace;font-size:13px;color:var(--ink,#1c2633);word-break:break-all;user-select:all;-webkit-user-select:all}
+.pq-btns{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.pq-btns button{background:var(--sheet,#fff);color:var(--ink,#1c2633);border:1px solid var(--line,#2e333e);border-radius:9px;padding:8px 11px;font:inherit;font-size:14px;cursor:pointer}
+.pq-btns button:hover{border-color:var(--muted,#9aa1ad)}
+.pq-btns button.ok{border-color:#7bd389;color:#7bd389}
+@media print{.pq-fond,#share{display:none!important}}
+</style>
+<script data-url="https://mlevan8395.github.io/Cours-ecriture-jazz/" data-fichier="ecriture-jazz">
+(()=>{
+/* ---------- générateur de QR code (mode octet, correction M, versions 1 à 10) ---------- */
+const QR=(()=>{
+  const ECC=[0,10,16,26,18,24,16,18,22,22,26], BLK=[0,1,1,1,2,2,4,4,4,5,5];
+  const raw=v=>{ let r=(16*v+128)*v+64; if(v>=2){ const n=Math.floor(v/7)+2; r-=(25*n-10)*n-55; if(v>=7) r-=36; } return r; };
+  const cap=v=>Math.floor(raw(v)/8)-ECC[v]*BLK[v];
+  const mul=(x,y)=>{ let z=0; for(let i=7;i>=0;i--){ z=(z<<1)^((z>>>7)*0x11D); z^=((y>>>i)&1)*x; } return z&255; };
+  function rsDiv(d){ const r=new Array(d).fill(0); r[d-1]=1; let root=1; for(let i=0;i<d;i++){ for(let j=0;j<d;j++){ r[j]=mul(r[j],root); if(j+1<d) r[j]^=r[j+1]; } root=mul(root,2); } return r; }
+  function rsRem(data,div){ const r=new Array(div.length).fill(0); for(const b of data){ const f=b^r.shift(); r.push(0); div.forEach((c,i)=>r[i]^=mul(c,f)); } return r; }
+  return function(text,fm){
+    const bytes=[...new TextEncoder().encode(text)];
+    let v=1; while(v<=10 && bytes.length+(v<10?2:3)>cap(v)) v++;
+    if(v>10) throw new Error('lien trop long');
+    // flux de bits
+    const bits=[], put=(val,n)=>{ for(let i=n-1;i>=0;i--) bits.push((val>>>i)&1); };
+    put(4,4); put(bytes.length,v<10?8:16); bytes.forEach(b=>put(b,8));
+    const capBits=cap(v)*8; put(0,Math.min(4,capBits-bits.length)); put(0,(8-bits.length%8)%8);
+    for(let p=0xEC;bits.length<capBits;p^=0xEC^0x11) put(p,8);
+    const data=[]; for(let i=0;i<bits.length;i+=8) data.push(bits.slice(i,i+8).reduce((a,b)=>a*2+b,0));
+    // blocs + correction d'erreurs, puis entrelacement
+    const nb=BLK[v], ecl=ECC[v], tot=Math.floor(raw(v)/8), nShort=nb-tot%nb, shortLen=Math.floor(tot/nb), div=rsDiv(ecl), blocks=[];
+    for(let i=0,k=0;i<nb;i++){ const len=shortLen-ecl+(i<nShort?0:1), d=data.slice(k,k+len); k+=len; blocks.push({d,e:rsRem(d,div)}); }
+    const cw=[]; for(let i=0;i<shortLen-ecl+1;i++) blocks.forEach(b=>{ if(i<b.d.length) cw.push(b.d[i]); });
+    for(let i=0;i<ecl;i++) blocks.forEach(b=>cw.push(b.e[i]));
+    // matrice
+    const n=v*4+17, M=[...Array(n)].map(()=>new Array(n).fill(false)), F=[...Array(n)].map(()=>new Array(n).fill(false));
+    const fn=(x,y,dk)=>{ M[y][x]=dk; F[y][x]=true; };
+    for(let i=0;i<n;i++){ fn(6,i,i%2===0); fn(i,6,i%2===0); }
+    [[3,3],[n-4,3],[3,n-4]].forEach(([x,y])=>{ for(let dy=-4;dy<=4;dy++) for(let dx=-4;dx<=4;dx++){ const d=Math.max(Math.abs(dx),Math.abs(dy)), xx=x+dx, yy=y+dy; if(xx>=0&&xx<n&&yy>=0&&yy<n) fn(xx,yy,d!==2&&d!==4); } });
+    if(v>1){ const na=Math.floor(v/7)+2, step=Math.ceil((v*4+4)/(na*2-2))*2, pos=[6]; for(let p=n-7;pos.length<na;p-=step) pos.splice(1,0,p);
+      pos.forEach((a,i)=>pos.forEach((b,j)=>{ if((i===0&&j===0)||(i===0&&j===na-1)||(i===na-1&&j===0)) return; for(let dy=-2;dy<=2;dy++) for(let dx=-2;dx<=2;dx++) fn(a+dx,b+dy,Math.max(Math.abs(dx),Math.abs(dy))!==1); })); }
+    const format=mask=>{ const d=(0<<3)|mask; let r=d; for(let i=0;i<10;i++) r=(r<<1)^((r>>>9)*0x537); const b=((d<<10)|r)^0x5412, g=i=>((b>>>i)&1)===1;
+      for(let i=0;i<=5;i++) fn(8,i,g(i)); fn(8,7,g(6)); fn(8,8,g(7)); fn(7,8,g(8)); for(let i=9;i<15;i++) fn(14-i,8,g(i));
+      for(let i=0;i<8;i++) fn(n-1-i,8,g(i)); for(let i=8;i<15;i++) fn(8,n-15+i,g(i)); fn(8,n-8,true); };
+    format(0);
+    if(v>=7){ let r=v; for(let i=0;i<12;i++) r=(r<<1)^((r>>>11)*0x1F25); const b=(v<<12)|r; for(let i=0;i<18;i++){ const k=((b>>>i)&1)===1, a=n-11+i%3, c=Math.floor(i/3); fn(a,c,k); fn(c,a,k); } }
+    let i=0; for(let right=n-1;right>=1;right-=2){ if(right===6) right=5;
+      for(let vert=0;vert<n;vert++) for(let j=0;j<2;j++){ const x=right-j, up=((right+1)&2)===0, y=up?n-1-vert:vert;
+        if(!F[y][x]&&i<cw.length*8){ M[y][x]=((cw[i>>>3]>>>(7-(i&7)))&1)===1; i++; } } }
+    // masque : on garde celui qui donne la meilleure lisibilité
+    const MASKS=[(x,y)=>(x+y)%2===0,(x,y)=>y%2===0,x=>x%3===0,(x,y)=>(x+y)%3===0,(x,y)=>(Math.floor(x/3)+Math.floor(y/2))%2===0,(x,y)=>x*y%2+x*y%3===0,(x,y)=>(x*y%2+x*y%3)%2===0,(x,y)=>((x+y)%2+x*y%3)%2===0];
+    const apply=m=>{ for(let y=0;y<n;y++) for(let x=0;x<n;x++) if(!F[y][x]&&MASKS[m](x,y)) M[y][x]=!M[y][x]; };
+    const penalty=()=>{ let p=0, dark=0;
+      for(let a=0;a<n;a++){ let rx=1, ry=1; for(let b=1;b<n;b++){ if(M[a][b]===M[a][b-1]) rx++; else { if(rx>=5) p+=rx-2; rx=1; } if(M[b][a]===M[b-1][a]) ry++; else { if(ry>=5) p+=ry-2; ry=1; } } if(rx>=5) p+=rx-2; if(ry>=5) p+=ry-2; }
+      for(let y=0;y<n-1;y++) for(let x=0;x<n-1;x++){ const c=M[y][x]; if(c===M[y][x+1]&&c===M[y+1][x]&&c===M[y+1][x+1]) p+=3; }
+      for(let y=0;y<n;y++) for(let x=0;x<n;x++) if(M[y][x]) dark++;
+      return p+Math.floor(Math.abs(dark*20-n*n*10)/(n*n))*10; };
+    let best=0, bp=Infinity; for(let m=0;m<8;m++){ apply(m); format(m); const pe=penalty(); if(pe<bp){ bp=pe; best=m; } apply(m); }
+    if(fm!=null) best=fm; apply(best); format(best);
+    return M;
+  };
+})();
+const qrSvg=(text,fm)=>{ const M=QR(text,fm), n=M.length, q=4; let d='';
+  M.forEach((row,y)=>row.forEach((on,x)=>{ if(on) d+=`M${x+q} ${y+q}h1v1h-1z`; }));
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${n+2*q} ${n+2*q}" shape-rendering="crispEdges" role="img" aria-label="QR code du lien"><rect width="100%" height="100%" fill="#fff"/><path d="${d}" fill="#000"/></svg>`; };
+
+/* ---------- lien et nom de l'appli ---------- */
+const s=document.currentScript.dataset, URL_=s.url;
+const NOM=s.nom||document.title;
+
+/* ---------- bouton ---------- */
+let btn=document.getElementById('share');
+const apres=s.apres&&document.querySelector(s.apres);
+if(apres){ btn&&btn.remove(); btn=document.createElement('button'); btn.id='share'; btn.type='button'; btn.textContent="🔗 Partager l'appli"; btn.style.margin='8px 0 4px'; apres.after(btn); }
+else if(btn){ const c=btn.cloneNode(true); btn.replaceWith(c); btn=c; }   // remplace l'ancien bouton (simple copie du lien)
+else {
+  btn=document.createElement('button'); btn.id='share'; btn.type='button'; btn.textContent="🔗 Partager l'appli";
+  const inst=document.getElementById('install'), head=document.querySelector('header');
+  if(inst&&inst.parentElement){ inst.parentElement.insertBefore(btn,inst); inst.parentElement.style.gap=inst.parentElement.style.gap||'6px'; }
+  else if(head){ head.appendChild(btn); }
+  else { btn.classList.add('fixe'); document.body.appendChild(btn); }
+}
+btn.title='Partager : lien et QR code';
+
+/* ---------- fenêtre ---------- */
+const fond=document.createElement('div'); fond.className='pq-fond'; fond.hidden=true;
+fond.innerHTML=`<div class="pq-boite" role="dialog" aria-modal="true" aria-labelledby="pqT">
+  <h2 id="pqT"></h2><p class="pq-sous">Scanne le QR code avec l'appareil photo du téléphone.</p>
+  <div class="pq-qr" title="Agrandir (pour projeter en classe)"></div>
+  <span class="pq-lien"></span>
+  <div class="pq-btns"><button type="button" data-a="copier">Copier le lien</button><button type="button" data-a="partager" hidden>Partager…</button><button type="button" data-a="image">Enregistrer le QR code</button><button type="button" data-a="fermer">Fermer</button></div>
+</div>`;
+document.body.appendChild(fond);
+fond.querySelector('#pqT').textContent='Partager : '+NOM;
+fond.querySelector('.pq-lien').textContent=URL_;
+let svg=''; try{ svg=qrSvg(URL_); }catch(e){} fond.querySelector('.pq-qr').innerHTML=svg;
+if(navigator.share) fond.querySelector('[data-a="partager"]').hidden=false;
+const fermer=()=>{ fond.hidden=true; fond.classList.remove('grand'); btn.focus(); };
+btn.addEventListener('click',()=>{ fond.hidden=false; fond.querySelector('[data-a="copier"]').focus(); });
+fond.addEventListener('click',e=>{ if(e.target===fond) fermer(); });
+fond.querySelector('.pq-qr').addEventListener('click',()=>fond.classList.toggle('grand'));
+document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&!fond.hidden){ if(fond.classList.contains('grand')) fond.classList.remove('grand'); else fermer(); } });
+fond.querySelectorAll('.pq-btns button').forEach(b=>b.addEventListener('click',async()=>{
+  const a=b.dataset.a, ok=t=>{ const o=b.textContent; b.textContent=t; b.classList.add('ok'); setTimeout(()=>{ b.textContent=o; b.classList.remove('ok'); },1800); };
+  if(a==='fermer') fermer();
+  else if(a==='copier'){ try{ await navigator.clipboard.writeText(URL_); ok('✓ Lien copié'); }catch(e){ prompt('Copie ce lien :',URL_); } }
+  else if(a==='partager'){ try{ await navigator.share({title:NOM,url:URL_}); }catch(e){} }
+  else if(a==='image'){ // image PNG du QR code, pour une fiche ou un diaporama
+    const img=new Image(), c=document.createElement('canvas'); c.width=c.height=1024;
+    img.onload=()=>{ const g=c.getContext('2d'); g.imageSmoothingEnabled=false; g.drawImage(img,0,0,1024,1024);
+      c.toBlob(bl=>{ const u=URL.createObjectURL(bl), l=document.createElement('a'); l.href=u; l.download='qr-'+(s.fichier||'appli')+'.png'; document.body.appendChild(l); l.click(); l.remove(); setTimeout(()=>URL.revokeObjectURL(u),4000); ok('✓ Image enregistrée'); },'image/png'); };
+    img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg); }
+}));
+})();
+</script>
+</body>
+</html>

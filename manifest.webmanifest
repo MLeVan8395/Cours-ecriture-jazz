@@ -1,0 +1,25 @@
+{
+ "name": "Atelier d'écriture jazz",
+ "short_name": "Écriture jazz",
+ "description": "Arranger pour une section de vents, de 2 à 5 voix : cours, exercices sur la portée, studio d'arrangement.",
+ "lang": "fr",
+ "start_url": "./index.html",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#f4f6f8",
+ "theme_color": "#1f4e8c",
+ "icons": [
+  {
+   "src": "icones/icone-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any maskable"
+  },
+  {
+   "src": "icones/icone-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any maskable"
+  }
+ ]
+}

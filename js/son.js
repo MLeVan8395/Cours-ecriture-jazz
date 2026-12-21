@@ -1,0 +1,35 @@
+// Lecture : vrais sons (banque FluidR3, licence MIT ; batterie CC0), section rythmique, swing.
+const Son = (() => {
+  let ctx = null, bus = null, rev = null, jeton = 0, actif = null, sources = []; const cache = {};
+  const PLAGE = {trompette: [52, 82], trombone: [36, 72], alto: [48, 81], tenor: [43, 76], baryton: [34, 70], contrebasse: [28, 55], piano: [45, 78]}, GAIN = {trompette: .5, alto: .52, tenor: .55, trombone: .62, baryton: .6, piano: .34, contrebasse: .95};
+  const R = {tempo: 120, swing: true, ryth: true, muet: {}};
+  function init() { if (!ctx) { ctx = new (window.AudioContext || window.webkitAudioContext)(); bus = ctx.createDynamicsCompressor(); bus.threshold.value = -14; bus.ratio.value = 3; bus.connect(ctx.destination);
+      const n = ctx.sampleRate * 1.1, b = ctx.createBuffer(2, n, ctx.sampleRate); for (let c = 0; c < 2; c++) { const d = b.getChannelData(c); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 3.2); } rev = ctx.createConvolver(); rev.buffer = b; const g = ctx.createGain(); g.gain.value = .13; rev.connect(g); g.connect(bus); } if (ctx.state === 'suspended') ctx.resume(); }
+  async function octets(f) { if (window.SONS_INTEGRES) { const s = atob(window.SONS_INTEGRES[f]), a = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) a[i] = s.charCodeAt(i); return a.buffer; } const r = await fetch('sons/' + f); if (!r.ok) throw new Error(f); return r.arrayBuffer(); }
+  function charger(f) { return cache[f] || (cache[f] = octets(f).then(b => new Promise((ok, ko) => ctx.decodeAudioData(b, ok, ko))).catch(e => { delete cache[f]; throw e; })); }
+  const ech = (ins, m) => { const [a, b] = PLAGE[ins]; let k = a + Math.round((m - a) / 3) * 3; const max = a + Math.floor((b - a) / 3) * 3; return Math.max(a, Math.min(max, k)); };
+  function note(buf, t, d, taux, g, pan, dep) { const s = ctx.createBufferSource(); s.buffer = buf; s.playbackRate.value = taux; const e = ctx.createGain(), p = ctx.createStereoPanner ? ctx.createStereoPanner() : null;
+    e.gain.setValueAtTime(0, t); e.gain.linearRampToValueAtTime(g, t + .012); e.gain.setValueAtTime(g, Math.max(t + .013, t + d - .03)); e.gain.linearRampToValueAtTime(0, t + d + .06); s.connect(e); let o = e; if (p) { p.pan.value = pan || 0; e.connect(p); o = p; } o.connect(bus); o.connect(rev); s.start(t); s.stop(t + d + .1); sources.push(s); }
+  const sw = (b, on) => { if (!on) return b; const e = Math.floor(b + 1e-6), f = b - e; return e + (f <= .5 ? f * 4 / 3 : 2 / 3 + (f - .5) * 2 / 3); };
+  function basse(g, fin, swing) { const l = []; g.forEach((c, i) => { const sv = g[i + 1] || g[0], r0 = T.midi(c.A.basse ? c.A.basse + '2' : c.A.r) , bas = m => { while (m > 45) m -= 12; while (m < 31) m += 12; return m; }, R0 = bas(r0), Rs = bas(T.midi(sv.A.r)), P = c.A.T.places.map(d => T.DEG[d][1]);
+      const nb = Math.round(c.d); if (!swing) { l.push([c.t, Math.min(c.d, 1.5), R0]); if (c.d >= 3) l.push([c.t + 2, 1.5, bas(r0 + P[2])]); return; }
+      for (let k = 0; k < nb; k++) { let m = k === 0 ? R0 : k === nb - 1 ? (Math.abs(Rs + 1 - R0) <= Math.abs(Rs - 1 - R0) || Rs - 1 < 28 ? Rs + 1 : Rs - 1) : k === 1 ? R0 + P[1] : R0 + P[2]; if (nb === 2 && k === 1) m = Rs + (Rs > R0 ? -1 : 1); l.push([c.t + k, .92, Math.max(28, Math.min(55, m))]); } }); return l.filter(x => x[0] < fin - 1e-6); }
+  function compas(c) { const P = c.A.T.places, d = [P[1], P[3], (c.A.T.coul[0] || [P[2]])[0]]; return d.map(x => { let m = T.midi(T.note(c.A, x)); while (m > 67) m -= 12; while (m < 53) m += 12; return m; }); }
+  function arreter() { jeton++; sources.forEach(s => { try { s.stop(); } catch (e) {} }); sources = []; if (actif) { const a = actif; actif = null; a.fin && a.fin(); } }
+  /* jouer(parties, {g, nb, temps, ins, tempo, swing, ryth, bouton, suivi(t|null)}) */
+  async function jouer(parties, o) {
+    if (actif && actif.b && actif.b === o.bouton) { arreter(); return; } arreter(); init(); const j = jeton, b = o.bouton; let lib = b && b.textContent; if (b) { b.classList.add('actif'); b.textContent = '■ Arrêter'; }
+    const me = actif = {b, fin: () => { if (b) { b.classList.remove('actif'); b.textContent = lib; } o.suivi && o.suivi(null); }};
+    const temps = o.temps || 4, fin = o.nb * temps, swing = o.swing !== undefined ? o.swing : R.swing, tempo = o.tempo || R.tempo, ryth = o.ryth && o.g && o.g.length, S = 60 / tempo, T0 = b2 => sw(b2, swing) * S, prog = [];
+    parties.forEach((pt, k) => { const ins = o.ins[k]; if (R.muet[ins]) return; pt.forEach((e, i) => { if (!e.n) return; const m = T.midi(e.n), f = ech(ins, m), court = e.d <= .5 && !(pt[i + 1] && pt[i + 1].n && Math.abs(pt[i + 1].t - e.t - e.d) < 1e-3 && false); prog.push({f: `${ins}/${f}.mp3`, t: T0(e.t), d: (T0(e.t + e.d) - T0(e.t)) * (court ? .86 : .94), r: Math.pow(2, (m - f) / 12), g: GAIN[ins] * (k === 0 ? 1.1 : .82), p: [-.1, .3, -.35, .45, -.5][k % 5]}); }); });
+    if (ryth) { basse(o.g, fin, swing).forEach(([t, d, m]) => { const f = ech('contrebasse', m); prog.push({f: `contrebasse/${f}.mp3`, t: T0(t), d: d * S, r: Math.pow(2, (m - f) / 12), g: GAIN.contrebasse, p: 0}); });
+      o.g.forEach(c => (c.d >= 3 && swing ? [[0, .4], [1.5, .4]] : [[0, Math.min(c.d, 2) * .9]]).forEach(([dt, d]) => compas(c).forEach(m => { const f = ech('piano', m); prog.push({f: `piano/${f}.mp3`, t: T0(c.t + dt), d: d * S, r: Math.pow(2, (m - f) / 12), g: GAIN.piano, p: .2}); })));
+      for (let t = 0; t < fin; t++) { const q = T.mod(t, temps); prog.push({f: 'batterie/ride.mp3', t: T0(t), d: 1, r: 1, g: q % 2 ? .3 : .24, p: -.3}); if (q % 2) { prog.push({f: 'batterie/hh-pied.mp3', t: T0(t), d: .3, r: 1, g: .4, p: -.2}); if (swing) prog.push({f: 'batterie/ride.mp3', t: T0(t + .5), d: .8, r: 1, g: .17, p: -.3}); } } }
+    try { await Promise.all([...new Set(prog.map(p => p.f))].map(charger)); } catch (e) { if (j === jeton) { arreter(); if (b) { b.textContent = 'Son indisponible'; setTimeout(() => b.textContent = lib, 1800); } } return; }
+    if (j !== jeton) return; const t0 = ctx.currentTime + .12; for (const p of prog) note(await charger(p.f), t0 + p.t, p.d, p.r, p.g, p.p); if (j !== jeton) return;
+    const at = [...new Set(parties.flat().map(e => e.t))].sort((x, y) => x - y); let ia = 0; const total = T0(fin); (function tic() { if (j !== jeton) return; const t = ctx.currentTime - t0; while (ia < at.length && T0(at[ia]) <= t) { o.suivi && o.suivi(at[ia]); ia++; } if (t > total + .25) { sources = []; if (actif === me) { actif = null; me.fin(); } return; } requestAnimationFrame(tic); })();
+  }
+  async function accord(v, ins, d) { init(); const j = ++jeton; sources.forEach(s => { try { s.stop(); } catch (e) {} }); sources = []; if (actif) { const a = actif; actif = null; a.fin(); }
+    const l = v.map((n, k) => n && {m: T.midi(n), i: ins[k], k}).filter(Boolean); try { const b = await Promise.all(l.map(x => charger(`${x.i}/${ech(x.i, x.m)}.mp3`))); if (j !== jeton) return; const t = ctx.currentTime + .03; l.forEach((x, q) => note(b[q], t, d || .9, Math.pow(2, (x.m - ech(x.i, x.m)) / 12), GAIN[x.i] * .85, 0)); } catch (e) {} }
+  return {R, jouer, accord, arreter, basse};
+})();
