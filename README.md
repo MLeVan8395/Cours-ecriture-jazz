@@ -10,8 +10,8 @@ Auteur : Mickael Le Van, professeur de musiques actuelles et jazz.
 
 - **Cours** : 16 chapitres, des instruments transpositeurs à la forme de l'arrangement, avec des exemples à écouter.
 - **Cahier d'exercices** : 37 exercices à écrire sur la portée, corrigés au fil de l'écriture.
-- **Studio** : une mélodie, une grille, une texture par mesure ; retouche note par note, parties transposées, impression, export MusicXML.
-- **Entraînements** : à l'oreille, reconnaître une écriture, chasse aux fautes, transposer, quiz (47 questions).
+- **Studio** : une mélodie, une grille, une texture par mesure ; retouche note par note, articulation de chaque noire, parties transposées, impression, export MusicXML.
+- **Entraînements** : à l'oreille, reconnaître une écriture, chasse aux fautes, transposer, quiz (50 questions).
 
 ## Mise en ligne
 

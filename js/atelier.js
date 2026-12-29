@@ -8,11 +8,11 @@ const At = (() => {
 
   // ------------------------------------------------------------------ préparation : solution + voix données
   function preparer(x) {
-    const g = A.grille(x.g), mel = x.m ? A.melodie(x.m) : [], nb = A.nbMes(mel, g, 4), ins = x.ins || T.SECTIONS[x.nb]; let sol;
+    const g = A.grille(x.g), mel = x.m ? A.articuler(A.melodie(x.m), x.tempo) : [], nb = A.nbMes(mel, g, 4), ins = x.ins || T.SECTIONS[x.nb]; let sol;
     if (x.mode === 'transpo') { sol = [mel, mel.map(e => Object.assign({}, e, {n: e.n && A.ecritT(e.n, x.i, x.arm)}))]; return {g, nb, ins: [x.i, x.i], sol, donnees: [0]}; }
     if (x.mode === 'lignes') { let prec = null; const l = g.map(c => { const P = c.A.T.places, s7 = [P[3]].concat(c.A.T.alt[3] || []); let b = null; [[P[1], s7], [null, null]].forEach(() => {}); s7.forEach((s, is) => [[P[1], s], [s, P[1]]].forEach(([h, ba]) => { for (let o = 3; o <= 5; o++) { const a = T.txt(Object.assign(T.N(T.note(c.A, h)), {o})), z = T.sousLe(T.note(c.A, ba), a); if (T.midi(a) > 69 || T.midi(z) < 51) continue; const k = is * 1.5 + (prec ? Math.abs(T.midi(a) - T.midi(prec[0])) + Math.abs(T.midi(z) - T.midi(prec[1])) : Math.abs(T.midi(a) - 64)); if (!b || k < b.k) b = {k, v: [a, z]}; } })); prec = b.v; return b.v; });
       const r = g.map(c => { let r = c.A.r; while (T.midi(r) > 53) r = T.oct(r, -1); return r; }); const mk = f => g.map((c, i) => ({n: f(i), d: c.d, t: c.t})); return {g, nb, ins: ['tenor', 'trombone', 'baryton'], sol: [mk(i => l[i][0]), mk(i => l[i][1]), mk(i => r[i])], donnees: [2]}; }
-    const r = A.realiser({arm: x.arm, temps: 4, mel, g, ins, tech: Array(nb).fill(x.tech)}); return {g, nb, ins, sol: r.parties, donnees: x.donnees || [0], av: r.av};
+    const r = A.realiser({arm: x.arm, temps: 4, tempo: x.tempo, mel, g, ins, tech: Array(nb).fill(x.tech)}); return {g, nb, ins, sol: r.parties, donnees: x.donnees || [0], av: r.av};
   }
   const vide = p => p.sol.map((l, v) => l.map(e => p.donnees.includes(v) || !e.n ? Object.assign({}, e) : Object.assign({}, e, {n: null, vide: true})));
 

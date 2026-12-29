@@ -11,7 +11,7 @@ const G = (() => {
   function graver(hote, S, o) {
     o = o || {}; const temps = S.temps, ech = o.echelle || 1, W = Math.max(300, (o.largeur || hote.clientWidth || 700) / ech), nbP = S.portees.length;
     const nks = Math.max(...S.portees.map(p => Math.abs(p.arm))), nomW = S.portees.some(p => p.nom) ? 46 : 0, G0 = 12 + nomW, tete = 46 + nks * 11;
-    const larg = k => { const at = new Set(); S.portees.forEach(p => p.vs.forEach(v => v.forEach(e => { if (e.t >= k * temps - 1e-6 && e.t < (k + 1) * temps - 1e-6) at.add(e.t.toFixed(3)); }))); const nc = S.g.filter(c => c.t >= k * temps - 1e-6 && c.t < (k + 1) * temps - 1e-6).length; return Math.max(96, 34 + at.size * 36, nc * 78); };
+    const larg = k => { const at = new Set(); S.portees.forEach(p => p.vs.forEach(v => v.forEach(e => { if (e.t >= k * temps - 1e-6 && e.t < (k + 1) * temps - 1e-6) at.add(e.t.toFixed(3)); }))); const nc = S.g.filter(c => c.t >= k * temps - 1e-6 && c.t < (k + 1) * temps - 1e-6).length; return Math.max(100, 46 + at.size * 36, nc * 78); };
     const lignes = []; let li = [], w = 0; const max = S.parMes || 4;
     for (let k = 0; k < S.nb; k++) { const l = larg(k), t = G0 + tete + (lignes.length ? 0 : 24); if (li.length && (w + l + t > W || li.length >= max)) { lignes.push(li); li = []; w = 0; } li.push(k); w += l; } if (li.length) lignes.push(li);
     hote.innerHTML = ''; const rd = new V.Renderer(hote, V.Renderer.Backends.SVG), cx = rd.getContext(); const geo = {ev: [], st: [], ech}; let y = 6; const svg = hote.querySelector('svg');
@@ -40,7 +40,8 @@ const G = (() => {
               else { const vus = new Set(), u = l.filter(q => { const h = vk(q.z.n); if (vus.has(h)) return false; vus.add(h); return true; });
                 nt = new V.StaveNote({keys: u.map(q => vk(q.z.n)), duration: vd[0], dots: vd[1], clef: p.cle, auto_stem: grp.length === 1, stem_direction: grp.length === 1 ? undefined : ig === 0 ? 1 : -1});
                 if (vd[1]) V.Dot.buildAndAttach([nt], {all: true});
-                u.forEach((q, i) => { const c = S.couleurs ? COUL[p.num[q.iv]] : q.z.e.main ? '#1f4e8c' : NOIR; nt.setKeyStyle(i, {fillStyle: c, strokeStyle: c}); }); nt._u = u; }
+                u.forEach((q, i) => { const c = S.couleurs ? COUL[p.num[q.iv]] : q.z.e.main ? '#1f4e8c' : NOIR; nt.setKeyStyle(i, {fillStyle: c, strokeStyle: c}); }); nt._u = u;
+                const ar = !z.j && l[0].z.e.art; if (ar) { const dir = nt.getStemDirection(), haut = ar === 'm' || (grp.length > 1 ? ig === 0 : dir === -1); nt.addModifier(new V.Articulation({s: 'a.', t: 'a-', m: 'a^'}[ar]).setPosition(haut ? V.Modifier.Position.ABOVE : V.Modifier.Position.BELOW), haut ? u.length - 1 : 0); nt._ah = haut; } }
               nt._z = z; nt._g = g; return nt; });
             const vv = new V.Voice({num_beats: temps, beat_value: 4}).setMode(V.Voice.Mode.SOFT); vv.addTickables(notes); vv._notes = notes; vv._ig = ig; return vv; });
           V.Accidental.applyAccidentals(voix, KEYS[p.arm]); tous.push({st, voix, grp, ip, p}); });
@@ -50,7 +51,7 @@ const G = (() => {
         tous.forEach(q => q.voix.forEach(v => { const bm = V.Beam.generateBeams(v._notes.filter(n => n instanceof V.StaveNote), {groups: [new V.Fraction(1, 4)], maintain_stem_directions: q.voix.length > 1, stem_direction: q.voix.length > 1 ? (v._ig ? -1 : 1) : undefined});
           v.draw(cx, q.st); bm.forEach(b => b.setContext(cx).draw());
           v._notes.forEach((n, iz) => { const X = n.getAbsoluteX() + 6; const key = n._z.t.toFixed(3); if (!evs[key] || n instanceof V.StaveNote) evs[key] = {x: X, t: n._z.t, k, iL};
-            if (n._u) { const yk = n.getYs(); n._u.forEach((r, i) => { geo.ev.push({haut: n.getStemDirection && n.getStemDirection() === 1 && n._z.d < 4 ? Math.min(...yk) - 34 : Math.min(...yk) - 6, t: r.z.e.t, tm: r.z.t, v: q.p.num[r.iv], x: X, y: yk[i], ip: q.ip, iL});
+            if (n._u) { const yk = n.getYs(); n._u.forEach((r, i) => { geo.ev.push({haut: (n.getStemDirection && n.getStemDirection() === 1 && n._z.d < 4 ? Math.min(...yk) - 34 : Math.min(...yk) - 6) - (n._ah ? 12 : 0), t: r.z.e.t, tm: r.z.t, v: q.p.num[r.iv], x: X, y: yk[i], ip: q.ip, iL});
               if (r.z.lie) { const s = n._z.lieN = true; geo.liens = geo.liens || []; geo.liens.push({v: q.p.num[r.iv], ip: q.ip, t: r.z.e.t, j: r.z.j, x: X, y: yk[i], iL, dir: q.voix.length > 1 ? (v._ig ? 1 : -1) : (i === 0 ? 1 : -1), d: 1}); }
               if (r.z.j > 0) { geo.liens = geo.liens || []; geo.liens.push({v: q.p.num[r.iv], ip: q.ip, t: r.z.e.t, j: r.z.j - 1, x: X, y: yk[i], iL, d: 0}); }
               if (r.z.e.ap && r.z.j === 0 && S.marques) geo.ap = 1, ajout.push(txt(X, ys[q.ip] - 40 + (Math.min(...yk) < ys[q.ip] ? 0 : 0) + 34 - Math.max(0, ys[q.ip] - Math.min(...yk)) - (n.getStemDirection && n.getStemDirection() === 1 && n._z.d < 4 && Math.min(...yk) - 35 < ys[q.ip] ? Math.max(0, ys[q.ip] - Math.min(...yk) + 35 - Math.max(0, ys[q.ip] - Math.min(...yk))) : 0), r.z.e.ap === 'c' ? 'chr' : 'dim', 9.5, '#7b2d8e', 'italic')); }); } }); }));

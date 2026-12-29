@@ -4,6 +4,7 @@ const EX = {
   transpo: {parts: ['C5:4', 'C4:4', 'C4:4', 'C4:4', 'C4:4'], ins: ['trompette', 'alto', 'tenor', 'trombone', 'baryton'], arm: 0, g: '', vue: 'ecrit', l: 'Tout le monde joue un Do réel. Voici ce que chacun lit.'},
   guides: {parts: ['F4:4 F4:4 E4:4', 'C4:4 B3:4 B3:4', 'D3:4 G2:4 C3:4'], ins: ['tenor', 'trombone', 'baryton'], po: 'ouvert3', arm: 0, g: 'Dm7 | G7 | Cmaj7', l: 'La basse en bas ; au-dessus, seulement la 3ce et la 7e de chaque accord.'},
   analyse: {m: 'E5:1 D5:1 C5:1 B4:1 | A4:1 G4:1 F4:1 E4:1', g: 'Cmaj7 | Cmaj7', tech: 'seule', nb: 2, arm: 0, l: 'La gamme de C sur Cmaj7. Mi, Do, Si, Sol : notes de l\'accord. Ré (9e) et La (6te) : couleurs. Fa : note de passage.'},
+  noires: {m: 'r:1 A4:1 C5:.5 D5:.5 C5:1 | A4:1 F4:1 r:2 | r:.5 C5:1 A4:.5 C5:1 A4:1 | F4:4', g: 'F7 | Bb7 | F7 | F7', tech: 'seule', nb: 2, arm: -1, ryth: 1, l: 'Chaque noire porte son articulation : point, tiret ou chapeau. Écoute la différence de longueur.'},
   unis: {m: 'r:.5 A4:.5 C5:.5 D5:.5 C5:1 A4:1 | r:.5 Ab4:.5 C5:.5 D5:.5 C5:1 Ab4:1', g: 'F7 | Bb7', tech: 'unisson', nb: 2, arm: -1, ryth: 1, l: 'Unisson : trompette et ténor sur les mêmes sons.'},
   deux: {m: 'r:.5 A4:.5 C5:.5 D5:.5 C5:1 A4:1 | r:.5 Ab4:.5 C5:.5 D5:.5 C5:1 Ab4:1', g: 'F7 | Bb7', tech: 'deux', nb: 2, arm: -1, ryth: 1, l: 'Le même riff à deux voix.'},
   contre: {m: 'A4:1 C5:1 D5:1 F5:1 | E5:1 D5:1 B4:2 | G4:1 B4:1 D5:1 E5:1 | D5:4', g: 'Dm7 | G7 | Cmaj7 | Cmaj7', tech: 'tapis', nb: 2, arm: 0, ryth: 1, l: 'La trompette chante, le ténor tient les notes guides.'},
@@ -64,7 +65,15 @@ const COURS = [
 <p>Le Fa sur Cmaj7 est la note délicate : tenue longtemps, elle frotte avec le Mi. En passage, aucun problème.</p>
 <h3>Quelles notes harmoniser ?</h3>
 <p>Repère les <b>notes cibles</b> : les longues, les accentuées, celles qui anticipent un temps fort. Soigne-les d'abord. Les petites notes entre deux cibles viennent ensuite.</p>
-<p class="retenir"><b>Méthode.</b> 1. Écris les accords au-dessus. 2. Note le rôle de chaque note de la mélodie. 3. Entoure les notes cibles. 4. Seulement après, choisis le nombre de voix.</p>`},
+<h3>Le phrasé swing : articuler chaque noire</h3>
+<p>Une noire peut être courte ou longue, et c'est elle qui fait swinguer la phrase. Si la partition ne dit rien, chaque musicien choisit et la section n'est plus ensemble. <b>Toute noire reçoit donc une articulation</b> :</p>
+<table><tr><th>Signe</th><th>Jeu</th><th>Où, en général</th></tr>
+<tr><td>• point</td><td>courte, « dit »</td><td>noire sur le temps, suite de noires, fin de phrase avant un silence</td></tr>
+<tr><td>– tiret</td><td>tenue sur toute sa valeur, « dah »</td><td>noire qui mène à des croches ou à une note longue ; ballade</td></tr>
+<tr><td>^ chapeau</td><td>courte et accentuée, « dat »</td><td>noire syncopée, placée entre deux temps</td></tr></table>
+{{noires}}
+<p>Ce sont des points de départ : chante la phrase, puis choisis. Toute la section joue la même articulation.</p>
+<p class="retenir"><b>Méthode.</b> 1. Écris les accords au-dessus. 2. Note le rôle de chaque note de la mélodie. 3. Entoure les notes cibles. 4. Articule chaque noire. 5. Seulement après, choisis le nombre de voix.</p>`},
   {n: 4, p: 'À deux voix', t: 'Unisson, 3ces et 6tes', h: `
 <h3>L'unisson n'est pas une absence d'arrangement</h3>
 <p>Trompette et ténor à l'unisson (ou à l'octave) : c'est le son de beaucoup de thèmes de be-bop et de hard bop. La mélodie est puissante, claire, et la suite paraîtra plus riche quand les voix s'ouvriront.</p>
@@ -169,13 +178,13 @@ const COURS = [
   {n: 16, p: 'L\'arrangement', t: 'Finir et donner les parties', h: `
 <h3>Les indications</h3>
 <p>Sans indications, chaque musicien interprète à sa façon. Écris-les, les mêmes pour toute la section :</p>
-<ul><li><b>Articulations</b> : accent (&gt;), note courte (point), note tenue (tiret), liaisons.</li><li><b>Nuances</b> : au moins une par phrase. Les notes longues ont besoin d'un crescendo ou d'un decrescendo.</li><li><b>Respirations</b> : une virgule toutes les 2 à 4 mesures.</li><li><b>Style et tempo</b> : « swing médium, noire = 132 ». Précise si les croches sont ternaires ou binaires.</li></ul>
+<ul><li><b>Articulations</b> : d'abord <b>chaque noire</b>, courte (point), tenue (tiret) ou courte et accentuée (chapeau) ; ensuite les accents (&gt;) et les liaisons. (Chapitre 3.)</li><li><b>Nuances</b> : au moins une par phrase. Les notes longues ont besoin d'un crescendo ou d'un decrescendo.</li><li><b>Respirations</b> : une virgule toutes les 2 à 4 mesures.</li><li><b>Style et tempo</b> : « swing médium, noire = 132 ». Précise si les croches sont ternaires ou binaires.</li></ul>
 <h3>Les parties séparées</h3>
 <ul><li>Transpose chaque partie, avec sa clé et son armure.</li><li>Numérote les mesures, mets des lettres de repère à chaque section.</li><li>Écris les silences regroupés et le nom du morceau, de l'instrument, de l'arrangeur.</li></ul>
 <h3>La relecture</h3>
 <ol><li>Chaque partie se chante-t-elle seule ? Sinon, simplifie.</li><li>Tout le monde est-il dans son registre ?</li><li>La mélodie s'entend-elle toujours ?</li><li>Y a-t-il une ♭9 cachée, un accord trop serré dans le grave ?</li><li>Le trompettiste peut-il se reposer ?</li></ol>
 <p class="retenir"><b>Le meilleur correcteur, c'est la répétition.</b> Fais jouer, écoute, enlève des notes. On en écrit presque toujours trop.</p>
-<p>Dans le <b>Studio</b>, tu peux afficher les parties transposées, les imprimer, ou exporter en MusicXML vers Finale, Sibelius, MuseScore ou Dorico pour ajouter les nuances et les articulations.</p>`}
+<p>Dans le <b>Studio</b>, tu peux afficher les parties transposées, les imprimer, ou exporter en MusicXML vers Finale, Sibelius, MuseScore ou Dorico pour ajouter les nuances et les liaisons. Les articulations des noires y sont déjà : l'appli les propose, et tu peux les changer note par note.</p>`}
 ];
 const QUIZ = [
   [1, 'Un sax alto lit un Do. Quelle note entend-on ?', ['Mi♭', 'Si♭', 'La', 'Do'], 'L\'alto est en Mi♭ : quand il lit Do, on entend Mi♭.'],
@@ -194,6 +203,9 @@ const QUIZ = [
   [3, 'Sur Cmaj7, quelle note de mélodie est délicate si elle est tenue ?', ['Fa', 'Ré', 'La', 'Si'], 'Fa frotte avec Mi, la 3ce de l\'accord.'],
   [3, 'Sur Dm7, la note Mi est…', ['La 9e, une couleur', 'La 3ce', 'La 13e, une couleur', 'Une note à éviter'], 'Mi est un ton au-dessus de Ré : c\'est la 9e.'],
   [3, 'Quelles notes de la mélodie faut-il harmoniser en premier ?', ['Les notes longues ou accentuées', 'Les notes de passage', 'Les notes les plus graves', 'La première de chaque mesure'], 'Ce sont les notes cibles.'],
+  [3, 'Quelles notes faut-il toujours articuler dans une partition swing ?', ['Les noires', 'Les rondes', 'Les silences', 'Seulement la première note'], 'Sans indication, une noire peut être jouée courte ou longue : la section ne serait pas ensemble.'],
+  [3, 'Une noire porte un tiret. Comment la joues-tu ?', ['Tenue sur toute sa valeur', 'Très courte', 'Accentuée et courte', 'Une octave plus haut'], 'Le tiret demande une note tenue : « dah ».'],
+  [3, 'Une noire syncopée porte un chapeau (^). Comment la joues-tu ?', ['Courte et accentuée', 'Tenue et douce', 'Liée à la suivante', 'Sans attaque'], 'Le chapeau donne une note courte avec un accent : « dat ».'],
   [4, 'Mélodie La sur Dm7. Quelle 2e voix en 3ce ?', ['Fa', 'Fa♯', 'Sol', 'Mi'], 'Fa est une 3ce majeure sous La et c\'est la 3ce de Dm7.'],
   [4, 'Mélodie Sol sur Cmaj7. La meilleure 2e voix ?', ['Mi', 'Fa', 'Ré', 'Do'], 'Mi est à la 3ce et c\'est la 3ce de l\'accord.'],
   [4, 'Si la 3ce sous la mélodie n\'est pas dans l\'accord, tu essaies…', ['La 6te', 'La 2de', 'La 7e', 'L\'octave'], 'La 6te a la même douceur que la 3ce.'],

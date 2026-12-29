@@ -13,6 +13,10 @@ const A = (() => {
         const a = T.accord(x); if (!a) err.push(x); else out.push({t, d, s: x, A: a}); }); });
     out.err = err; return out;
   }
+  /* Articulation de chaque noire (phrasé swing) : s = courte (point), t = tenue (tiret), m = courte et accentuée (chapeau).
+     Une articulation déjà choisie n'est jamais remplacée. */
+  function articuler(l, tempo) { const lent = tempo && tempo < 90; l.forEach((e, i) => { if (e.art || !e.n || Math.abs(e.d - 1) > 1e-6) return; const s = l[i + 1];
+      e.art = lent ? 't' : T.mod(e.t, 1) > 1e-6 ? 'm' : !s || !s.n ? 's' : s.d < 1 || s.d >= 1.5 ? 't' : 's'; }); return l; }
   const accordA = (g, t) => { let r = null; for (const c of g) if (c.t <= t + 1e-6) r = c; return r; };
   const nbMes = (mel, g, temps) => Math.max(Math.ceil(((mel.length ? mel[mel.length - 1].t + mel[mel.length - 1].d : 0) - 1e-6) / temps), g.length ? Math.floor(g[g.length - 1].t / temps) + 1 : 0, 1);
   const reg = ins => ins.map(i => [T.INS[i].bas, T.INS[i].haut]);
@@ -69,13 +73,14 @@ const A = (() => {
     mel.forEach((e, i) => { const tech = techDe(e); if (tech === 'tapis') { parts[0].push(Object.assign({}, e)); return; }
       let v = tech === 'unisson' ? (e.n ? octs[Math.floor((e.t + 1e-6) / temps)].map(k => T.oct(e.n, k)) : ins.map(() => null)) : tech === 'seule' ? ins.map((x, k) => k ? null : e.n) : R[i] ? R[i].v : ins.map((x, k) => k ? null : e.n);
       if (R[i] && R[i].av) av.push({t: e.t, m: R[i].av});
-      ins.forEach((x, k) => parts[k].push({n: v[k] || null, d: e.d, t: e.t, ap: k === 0 && R[i] && R[i].ap || undefined})); });
+      ins.forEach((x, k) => parts[k].push({n: v[k] || null, d: e.d, t: e.t, art: e.art, ap: k === 0 && R[i] && R[i].ap || undefined})); });
     let prec = null;
     for (let k = 0; k < nb; k++) if (techM(k) === 'tapis') { let j = k; while (j + 1 < nb && techM(j + 1) === 'tapis') j++;
       const r = tapis(mel, g, ins, prec, k * temps, (j + 1) * temps); r.l.forEach(c => c.v.forEach((n, q) => parts[q + 1].push({n, d: c.d, t: c.t}))); k = j; }
     parts.forEach((pt, k) => { pt.sort((a, b) => a.t - b.t); // une tenue de la mélodie ne doit pas recouvrir le tapis suivant ; on comble les trous par des silences
       const out = []; let t = 0; pt.forEach(e => { if (e.t < t - 1e-6) { const c = t - e.t; if (c >= e.d) return; e.t += c; e.d -= c; } if (e.t > t + 1e-6) out.push({n: null, d: e.t - t, t}); out.push(e); t = e.t + e.d; }); if (t < fin - 1e-6) out.push({n: null, d: fin - t, t}); parts[k] = out; });
     if (p.ret) parts.forEach((pt, k) => pt.forEach(e => { const r = p.ret[k + ',' + (+e.t.toFixed(3))]; if (r && e.n) { e.n = r; e.main = 1; } }));
+    parts.forEach(pt => { if (p.arts) pt.forEach(e => { const a = p.arts[+e.t.toFixed(3) + '/' + e.d]; if (a && e.n) e.art = a; }); articuler(pt, p.tempo); });
     // contrôle vertical, à chaque attaque
     const at = [...new Set(parts.flat().map(e => +e.t.toFixed(3)))].sort((a, b) => a - b);
     at.forEach(t => { const c = accordA(g, t); if (!c) return; const v = parts.map(pt => { const e = pt.find(x => x.t <= t + 1e-6 && x.t + x.d > t + 1e-6); return e ? e.n : null; });
@@ -100,7 +105,7 @@ const A = (() => {
     let o = `<?xml version="1.0" encoding="UTF-8"?>\n<!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 3.1 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">\n<score-partwise version="3.1"><work><work-title>${esc(titre)}</work-title></work><part-list>`;
     p.ins.forEach((i, k) => o += `<score-part id="P${k + 1}"><part-name>${T.INS[i].nom}</part-name><part-abbreviation>${T.INS[i].ab}</part-abbreviation><score-instrument id="P${k + 1}-I1"><instrument-name>${T.INS[i].nom}</instrument-name></score-instrument><midi-instrument id="P${k + 1}-I1"><midi-channel>${k + 1}</midi-channel><midi-program>${T.INS[i].midi}</midi-program></midi-instrument></score-part>`);
     o += '</part-list>';
-    p.ins.forEach((ins, k) => { const I = T.INS[ins]; o += `<part id="P${k + 1}">`; const mc = r.parties[k].flatMap(e => { const m = morceaux(e, temps); return m.map((x, j) => ({t: x.t, d: x.d, n: e.n, deb: e.n && j < m.length - 1, fin: e.n && j > 0})); });
+    p.ins.forEach((ins, k) => { const I = T.INS[ins]; o += `<part id="P${k + 1}">`; const mc = r.parties[k].flatMap(e => { const m = morceaux(e, temps); return m.map((x, j) => ({t: x.t, d: x.d, n: e.n, art: j ? null : e.art, deb: e.n && j < m.length - 1, fin: e.n && j > 0})); });
       for (let b = 0; b < r.nb; b++) { o += `<measure number="${b + 1}">`;
         if (!b) { const cl = I.cleT || I.cle; o += `<attributes><divisions>${DIV}</divisions><key><fifths>${armT(p.arm, ins)}</fifths></key><time><beats>${temps}</beats><beat-type>4</beat-type></time><clef><sign>${cl === 'bass' ? 'F' : 'G'}</sign><line>${cl === 'bass' ? 4 : 2}</line></clef>`;
           if (I.tr[1]) o += `<transpose><diatonic>${-(I.tr[0] % 7)}</diatonic><chromatic>${-(I.tr[1] % 12)}</chromatic>${I.tr[1] >= 12 ? `<octave-change>-1</octave-change>` : ''}</transpose>`; o += '</attributes>'; }
@@ -108,11 +113,11 @@ const A = (() => {
         el.forEach(x => { ch.filter(c => c.t >= x.t - 1e-6 && c.t < x.t + x.d - 1e-6).forEach(c => { const rt = T.N(ecritT(c.A.r, ins, p.arm)); o += `<harmony><root><root-step>${T.L[rt.s]}</root-step>${rt.a ? `<root-alter>${rt.a}</root-alter>` : ''}</root><kind text="${esc(c.s.replace(/^[A-G][b#]?/, ''))}">${KIND[c.A.type]}</kind>${c.t > x.t ? `<offset>${Math.round((c.t - x.t) * DIV)}</offset>` : ''}</harmony>`; });
           const ty = TY[x.d] || ['quarter', 0]; o += '<note>'; if (x.n) { const n = T.N(ecritT(x.n, ins, p.arm)); o += `<pitch><step>${T.L[n.s]}</step>${n.a ? `<alter>${n.a}</alter>` : ''}<octave>${n.o}</octave></pitch>`; } else o += '<rest/>';
           o += `<duration>${x.d * DIV}</duration>${x.fin ? '<tie type="stop"/>' : ''}${x.deb ? '<tie type="start"/>' : ''}<voice>1</voice><type>${ty[0]}</type>${ty[1] ? '<dot/>' : ''}`;
-          if (x.fin || x.deb) o += `<notations>${x.fin ? '<tied type="stop"/>' : ''}${x.deb ? '<tied type="start"/>' : ''}</notations>`; o += '</note>'; });
+          if (x.fin || x.deb || (x.art && x.n)) o += `<notations>${x.fin ? '<tied type="stop"/>' : ''}${x.deb ? '<tied type="start"/>' : ''}${x.art && x.n ? `<articulations>${{s: '<staccato/>', t: '<tenuto/>', m: '<strong-accent type="up"/>'}[x.art]}</articulations>` : ''}</notations>`; o += '</note>'; });
         if (b === r.nb - 1) o += '<barline location="right"><bar-style>light-heavy</bar-style></barline>'; o += '</measure>'; }
       o += '</part>'; });
     return o + '</score-partwise>';
   }
-  return {melodie, grille, accordA, nbMes, blocs, octaves, tapis, realiser, morceaux, armT, ecritT, musicxml, reg};
+  return {articuler, melodie, grille, accordA, nbMes, blocs, octaves, tapis, realiser, morceaux, armT, ecritT, musicxml, reg};
 })();
 if (typeof module !== 'undefined') module.exports = A;
